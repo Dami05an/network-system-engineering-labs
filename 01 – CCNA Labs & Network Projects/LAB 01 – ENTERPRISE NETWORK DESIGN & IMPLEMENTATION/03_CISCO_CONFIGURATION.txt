@@ -1,0 +1,186 @@
+
+R1:
+enable
+configure terminal
+hostname R1
+
+interface gigabitEthernet 0/0
+no shutdown
+exit
+
+interface gigabitEthernet 0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/0.30
+encapsulation dot1Q 30
+ip address 192.168.30.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/0.40
+encapsulation dot1Q 40
+ip address 192.168.40.1 255.255.255.0
+exit
+
+interface gigabitEthernet 0/0.99
+encapsulation dot1Q 99
+ip address 192.168.99.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/0.999
+encapsulation dot1Q 999 native
+exit
+
+end
+write memory
+
+enable
+configure terminal
+hostname R1
+
+interface gigabitEthernet 0/1
+no shutdown
+exit
+
+interface gigabitEthernet 0/1.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/1.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/1.30
+encapsulation dot1Q 30
+ip address 192.168.30.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/1.40
+encapsulation dot1Q 40
+ip address 192.168.40.1 255.255.255.0
+exit
+
+interface gigabitEthernet 0/1.99
+encapsulation dot1Q 99
+ip address 192.168.99.1 255.255.255.0
+ip helper-address 192.168.40.10
+exit
+
+interface gigabitEthernet 0/1.999
+encapsulation dot1Q 999 native
+exit
+
+end
+write memory
+
+SW1:
+enable
+configure terminal
+hostname SW1
+
+vlan 10
+name ADMIN
+vlan 20
+name IT
+vlan 30
+name GUEST
+vlan 40
+name SERVERS
+vlan 99
+name MANAGEMENT
+vlan 999
+name NATIVE
+
+interface vlan 99
+ip address 192.168.99.2 255.255.255.0
+no shutdown
+exit
+
+ip default-gateway 192.168.99.1
+
+interface gigabitEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99,999
+
+interface gigabitEthernet 0/2
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99,999
+
+enable
+configure terminal
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,99,999 root primary
+
+interface range fastEthernet 0/1-24
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+end
+write memory
+
+
+SW2:
+enable
+configure terminal
+hostname SW2
+
+vlan 10
+name ADMIN
+vlan 20
+name IT
+vlan 30
+name GUEST
+vlan 40
+name SERVERS
+vlan 99
+name MANAGEMENT
+vlan 999
+name NATIVE
+
+interface vlan 99
+ip address 192.168.99.3 255.255.255.0
+no shutdown
+exit
+
+ip default-gateway 192.168.99.1
+
+interface gigabitEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99,999
+
+interface gigabitEthernet 0/2
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99,999
+
+enable
+configure terminal
+
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,99,999 root secondary
+
+interface range fastEthernet 0/1-24
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+end
+write memory
